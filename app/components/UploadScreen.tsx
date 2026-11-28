@@ -4,8 +4,10 @@ import React, { useCallback, useState, useEffect } from 'react';
 import { Upload, FileCheck, X, FileSpreadsheet, AlertCircle, RefreshCw, ArrowRight } from 'lucide-react';
 import { useDropzone } from 'react-dropzone';
 import type { FileRejection } from 'react-dropzone';
+import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
 import { parseCSV, detectPMS } from '@/utils/csvParser';
+import { parsePacingDate } from '@/utils/pacingDates';
 import type { Reservation, PMSType, PMSColumnMapping } from '@/types';
 
 interface UploadScreenProps {
@@ -115,7 +117,7 @@ export const UploadScreen: React.FC<UploadScreenProps> = ({ onDataReady }) => {
     // Steps: 1 = Selection, 2 = Upload/Map
     const [step, setStep] = useState<1 | 2>(1);
     const [pms, setPms] = useState<PMSType | null>(null);
-    const [date, setDate] = useState<string>(new Date().toISOString().split('T')[0]);
+    const [date, setDate] = useState<string>(format(new Date(), 'yyyy-MM-dd'));
     const [isProcessing, setIsProcessing] = useState(false);
 
     // File State
@@ -221,7 +223,7 @@ export const UploadScreen: React.FC<UploadScreenProps> = ({ onDataReady }) => {
                 finalData = reservations;
             }
 
-            onDataReady(finalData, new Date(date));
+            onDataReady(finalData, parsePacingDate(date));
         } catch (e) {
             console.error(e);
             alert("Error processing data.");

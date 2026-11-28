@@ -8,7 +8,7 @@ Routing file for coding agents (Codex, Claude Code, etc.). Keep this short — d
 - **Stack**: Next.js 14 (App Router) · React 18 · TypeScript 5.7 (strict) · Tailwind CSS v4 · Chart.js + Recharts.
 - **Package manager**: npm (`package-lock.json`).
 - **Deploy**: Vercel (`vercel.json`).
-- **Commands**: `npm run dev` · `npm run build` · `npm run lint`. No test suite exists (TBD).
+- **Commands**: `npm run dev` · `npm run build` · `npm run lint` · `npm test`.
 - ⚠️ `README.md` is a stale Vite template — ignore it. This file + `docs/agent/` are the source of truth for agents.
 
 ## Memory Map
@@ -41,4 +41,4 @@ When work reveals something durable (a new integration, a gotcha, a decision, a 
 
 - Docs-only change: nothing to run.
 - Code change: `npm run build` (includes the TypeScript check) and `npm run lint`.
-- No automated tests exist — verify UI changes manually with `npm run dev`.
+- Pacing calculations: `npm test` runs synthetic CSV fixtures. Verify UI changes manually with `npm run dev`.

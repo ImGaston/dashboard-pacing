@@ -1,4 +1,5 @@
 import type { Reservation, PMSType, PMSColumnMapping } from '../types';
+import { parsePacingDate } from './pacingDates';
 
 interface PMSConfig {
     columns: PMSColumnMapping;
@@ -159,9 +160,9 @@ export const parseCSV = async (
         if (!revenue || revenue <= 0) continue; // Skip zero-revenue rows
 
         // Parse dates
-        const checkInDate = new Date(row[colIndex.checkin]);
-        const checkOutDate = new Date(row[colIndex.checkout]);
-        const bookingDate = new Date(row[colIndex.bookingDate]);
+        const checkInDate = parsePacingDate(row[colIndex.checkin]);
+        const checkOutDate = parsePacingDate(row[colIndex.checkout]);
+        const bookingDate = parsePacingDate(row[colIndex.bookingDate]);
 
         if (isNaN(checkInDate.getTime())) continue;
 

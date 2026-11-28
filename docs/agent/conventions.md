@@ -31,7 +31,7 @@
 
 ## Business logic
 
-- **STLY (Same Time Last Year)** in `utils/dataProcessing.ts`: current year = check-in in current year AND booked on/before comparison date; previous year = check-in in previous year AND booked on/before (comparison date − 1 year). Don't break this invariant.
+- **STLY (Same Time Last Year)** in `utils/dataProcessing.ts`: current year = check-in in current year AND booked on/before comparison date; previous year = check-in in previous year AND booked on/before (comparison date − 1 year). The cutoff includes the full local comparison day in each year. Date-only ISO CSV fields and the comparison-date input are parsed as local calendar dates. Monthly occupancy uses the month length of the year being measured.
 - All date math uses `date-fns`.
 - CSV parsing is the custom parser in `utils/csvParser.ts` (papaparse is installed but unused).
 
@@ -42,7 +42,8 @@
 
 ## Testing
 
-- No test suite. Verification = `npm run build` (TS check) + `npm run lint` + manual check in `npm run dev`. If a test framework is added, document it here.
+- `npm test` uses the Node test runner (Node 20+) and the existing TypeScript compiler to verify synthetic Hospitable CSVs through the parser and monthly pacing engine. Run in UTC and a time zone west of UTC when changing date logic.
+- Also run `npm run build` (TS check) and `npm run lint`. Lint currently prompts for setup. Verify UI changes locally.
 
 ## Security & secrets
 
