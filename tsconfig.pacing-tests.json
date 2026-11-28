@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "module": "CommonJS",
+    "moduleResolution": "Node",
+    "noEmit": false,
+    "incremental": false,
+    "outDir": "node_modules/.cache/pacing-tests",
+    "types": ["node"]
+  },
+  "include": ["tests/booking-pacing.test.ts"]
+}

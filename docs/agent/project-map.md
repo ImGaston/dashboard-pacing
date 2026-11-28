@@ -42,6 +42,7 @@ lib/
 utils/                       # (root-level) CSV pacing engine
 ├── csvParser.ts             # Custom CSV parser, detectPMS(), column mapping
 ├── dataProcessing.ts        # Core business logic: STLY filtering, KPIs, pacing
+├── pacingDates.ts           # Local calendar dates for CSV and comparison-date input
 └── chartSetup.ts            # Chart.js global registration
 types.ts                     # Pacing domain types (Reservation, KPIMetrics, PacingDataPoint, …)
 middleware.ts                # Edge middleware: cookie-based route guards (/dashboard, /login)
@@ -75,6 +76,5 @@ npm run dev      # Next.js dev server
 npm run build    # Production build (runs TS check)
 npm run start    # Serve production build
 npm run lint     # next lint
+npm test         # synthetic CSV pacing regression tests (Node 20+)
 ```
-
-No test runner is configured (TBD).

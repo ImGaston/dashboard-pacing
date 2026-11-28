@@ -1,5 +1,5 @@
 import type { Reservation, KPIMetrics, PacingDataPoint, MonthlyMetric, LeadTimeBucket, ChannelMix, DashboardData } from '../types';
-import { getYear, getMonth, isBefore, subYears, differenceInDays, startOfYear, endOfYear, eachMonthOfInterval, format } from 'date-fns';
+import { getYear, getMonth, getDaysInMonth, isBefore, endOfDay, subYears, differenceInDays, startOfYear, endOfYear, eachMonthOfInterval, format } from 'date-fns';
 
 export const processData = (
     rawData: Reservation[],
@@ -16,6 +16,8 @@ export const processData = (
     const currentYear = getYear(comparisonDate);
     const prevYear = currentYear - 1;
     const prevComparisonDate = subYears(comparisonDate, 1);
+    const currentBookingCutoff = endOfDay(comparisonDate);
+    const previousBookingCutoff = endOfDay(prevComparisonDate);
 
     // 2. Separate Data and Apply STLY Logic (Reservation Date Cutoff)
     // STLY Logic: Only include reservations made on or before the comparison date of that year
@@ -24,14 +26,14 @@ export const processData = (
     // Stay is in 2026 AND Reservation was made <= Comparison Date
     const currentYearData = data.filter(r =>
         getYear(r.checkInDate) === currentYear &&
-        (isBefore(r.reservationDate, comparisonDate) || r.reservationDate.getTime() === comparisonDate.getTime())
+        r.reservationDate <= currentBookingCutoff
     );
 
     // Previous Year Data (e.g., 2025)
     // Stay is in 2025 AND Reservation was made <= Comparison Date (of 2025)
     const prevYearData = data.filter(r =>
         getYear(r.checkInDate) === prevYear &&
-        (isBefore(r.reservationDate, prevComparisonDate) || r.reservationDate.getTime() === prevComparisonDate.getTime())
+        r.reservationDate <= previousBookingCutoff
     );
 
     // Helper for metrics
@@ -148,14 +150,12 @@ export const processData = (
     const listingCount = selectedListing === "All Listings" ? listings.length : 1;
 
     const monthlyData: MonthlyMetric[] = months.map((monthDate, index) => {
-        const daysInMonth = transformDateToDaysInMonth(monthDate);
-
         const getDataForMonth = (dataset: Reservation[]) => dataset.filter(r => getMonth(r.checkInDate) === index);
 
         const currMonthData = getDataForMonth(currentYearData);
         const prevMonthData = getDataForMonth(prevYearData);
 
-        const calcMonthMetrics = (d: Reservation[]) => {
+        const calcMonthMetrics = (d: Reservation[], daysInMonth: number) => {
             const rev = d.reduce((s, r) => s + r.revenue, 0);
             const nights = d.reduce((s, r) => s + r.nights, 0);
             return {
@@ -166,8 +166,8 @@ export const processData = (
             };
         };
 
-        const curr = calcMonthMetrics(currMonthData);
-        const prev = calcMonthMetrics(prevMonthData);
+        const curr = calcMonthMetrics(currMonthData, getDaysInMonth(monthDate));
+        const prev = calcMonthMetrics(prevMonthData, getDaysInMonth(subYears(monthDate, 1)));
 
         return {
             month: format(monthDate, 'MMM'),
@@ -222,8 +222,3 @@ export const processData = (
         listings
     };
 };
-
-// Helper
-function transformDateToDaysInMonth(date: Date): number {
-    return new Date(getYear(date), getMonth(date) + 1, 0).getDate();
-}

@@ -6,6 +6,10 @@ Short rolling log so the next agent can pick up context fast.
 
 ---
 
+## 2026-11-28 — Synthetic CSV booking-pacing verification
+- Fixed local calendar date parsing, inclusive comparison-day cutoffs and year-specific February capacity. Added six synthetic CSV tests and verified the portfolio filter in local Chromium.
+- The [morning report](../booking-pacing-morning-report.md) records the fixtures and the open cross-month, duplicate, cancellation and inventory decisions.
+
 ## 2026-08-04 — Mini-course migrated out to `course-rm` (merged with cookie-auth work)
 - Extracted the whole mini-course module (+ admin CMS, Firestore libs, seed scripts, `public/course`) to the new standalone repo `/Users/gaston/Programacion/course-rm` (course at `/course`, CMS at `/admin/course`, same Firebase project, no event-password gate there).
 - Removed Firebase and course-only deps/ui primitives from this repo; dashboard now has 3 tabs (PMS Connector default).
