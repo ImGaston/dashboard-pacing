@@ -1,21 +1,18 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { SESSION_COOKIE, validSession } from "./lib/session";
 
-export function middleware(request: NextRequest) {
+export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  const authed =
-    request.cookies.get("revfactor_auth")?.value === "authenticated";
-
-  if (pathname.startsWith("/dashboard") && !authed) {
-    return NextResponse.redirect(new URL("/login", request.url));
+  const signedIn = await validSession(request.cookies.get(SESSION_COOKIE)?.value, process.env.SESSION_SIGNING_SECRET);
+  if (pathname === "/login") {
+    return signedIn ? NextResponse.redirect(new URL("/dashboard", request.url)) : NextResponse.next();
   }
-  if (pathname === "/login" && authed) {
-    return NextResponse.redirect(new URL("/dashboard", request.url));
+  if (signedIn) return NextResponse.next();
+  if (pathname.startsWith("/api/pms/")) {
+    return NextResponse.json({ error: "Please sign in again." }, { status: 401 });
   }
-
-  return NextResponse.next();
+  return NextResponse.redirect(new URL("/login", request.url));
 }
 
-export const config = {
-  matcher: ["/dashboard/:path*", "/login"],
-};
+export const config = { matcher: ["/dashboard/:path*", "/login", "/api/pms/:path*"] };

@@ -36,39 +36,6 @@ interface PMSDashboardProps {
   onDisconnect: () => void;
 }
 
-/* ── localStorage cache for raw API data ─────────────────────── */
-const CACHE_KEY = "revfactor_pms_cache";
-
-interface PMSCache {
-  rawListings: any[];
-  rawReservations: any[];
-  rawFinancials: any[];
-  rawOrders?: Record<string, any>; // Hostfully: leadUid → order
-  lastSynced: string;
-  provider: string;
-}
-
-function loadCache(provider: string): PMSCache | null {
-  if (typeof window === "undefined") return null;
-  try {
-    const raw = localStorage.getItem(CACHE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as PMSCache;
-    if (parsed.provider !== provider) return null;
-    return parsed;
-  } catch {
-    return null;
-  }
-}
-
-function saveCache(cache: PMSCache) {
-  try {
-    localStorage.setItem(CACHE_KEY, JSON.stringify(cache));
-  } catch {
-    // localStorage full — silently ignore
-  }
-}
-
 function buildHeaders(creds: PMSCredentials): HeadersInit {
   if (creds.provider === "ownerrez" && creds.email) {
     const basicAuth = btoa(`${creds.email}:${creds.apiKey}`);
@@ -636,10 +603,9 @@ export function PMSDashboard({ credentials, onDisconnect }: PMSDashboardProps) {
       } else {
         // Hospitable: fetch sequentially to avoid rate limiting
         const listRes = await fetch("/api/pms/hospitable/properties", { headers });
-        if (listRes.ok) {
-          const data = await listRes.json();
-          rawListings = data.result || data.data || [];
-        }
+        if (!listRes.ok) throw new Error("Hospitable could not return a complete property list.");
+        const listingsData = await listRes.json();
+        rawListings = listingsData.data;
 
         const propIds = rawListings.map((p: any) => p.id).filter(Boolean);
         const propsParam = propIds
@@ -649,10 +615,9 @@ export function PMSDashboard({ credentials, onDisconnect }: PMSDashboardProps) {
           `/api/pms/hospitable/reservations?all=true&${propsParam}`,
           { headers }
         );
-        if (resRes.ok) {
-          const data = await resRes.json();
-          rawReservations = data.result || data.data || [];
-        }
+        if (!resRes.ok) throw new Error("Hospitable could not return all reservations. Please retry.");
+        const reservationData = await resRes.json();
+        rawReservations = reservationData.data;
 
         rawFinancials = computeHospitableFinancials(rawReservations);
       }
@@ -671,35 +636,18 @@ export function PMSDashboard({ credentials, onDisconnect }: PMSDashboardProps) {
         processRawData(rawListings, rawReservations, rawFinancials, rawOrders);
 
         const syncTime = new Date().toLocaleString();
-        saveCache({
-          rawListings,
-          rawReservations,
-          rawFinancials,
-          rawOrders,
-          lastSynced: syncTime,
-          provider: credentials.provider,
-        });
         setLastSynced(syncTime);
       }
-    } catch {
-      setError("A network error occurred. Please try again.");
+    } catch (error) {
+      setError(error instanceof Error ? error.message : "A network error occurred. Please try again.");
     } finally {
       setLoading(false);
     }
   }, [credentials, prov, processRawData]);
 
-  // On mount: try cache first, otherwise fetch
   useEffect(() => {
-    const cached = loadCache(credentials.provider);
-    if (cached) {
-      processRawData(cached.rawListings, cached.rawReservations, cached.rawFinancials, cached.rawOrders);
-      setLastSynced(cached.lastSynced);
-      setLoading(false);
-    } else {
-      fetchData();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    void fetchData();
+  }, [fetchData]);
 
   const providerLabel = PROVIDER_LABELS[credentials.provider] || credentials.provider;
 

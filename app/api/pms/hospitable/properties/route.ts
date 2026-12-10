@@ -1,26 +1,13 @@
 import { NextResponse } from "next/server";
+import { hospitablePages } from "@/lib/hospitable-pages";
 
 export async function GET(request: Request) {
-  const apiKey = request.headers.get("authorization")?.replace("Bearer ", "");
-
-  if (!apiKey) {
-    return NextResponse.json({ error: "Missing API key" }, { status: 401 });
-  }
-
+  const authorization = request.headers.get("authorization");
+  if (!authorization) return NextResponse.json({ error: "Missing API key" }, { status: 401 });
   try {
-    const res = await fetch("https://public.api.hospitable.com/v2/properties?per_page=100", {
-      headers: { Authorization: `Bearer ${apiKey}` },
-    });
-
-    if (!res.ok) {
-      const err = await res.text();
-      return NextResponse.json({ error: err }, { status: res.status });
-    }
-
-    const data = await res.json();
-    return NextResponse.json(data);
-  } catch (e) {
-    const message = e instanceof Error ? e.message : "Network error";
-    return NextResponse.json({ error: message }, { status: 502 });
+    const data = await hospitablePages("properties", new URLSearchParams(), { Authorization: authorization });
+    return NextResponse.json({ data, total: data.length, complete: true });
+  } catch {
+    return NextResponse.json({ error: "Hospitable could not return all properties.", complete: false }, { status: 502 });
   }
 }

@@ -23,7 +23,7 @@ Notes:
 
 ## Auth (internal, not external)
 
-- No external auth provider. One password gate: `/login` POSTs to `/api/auth/login`, which validates `EVENT_PASSWORD` (or legacy `NEXT_PUBLIC_EVENT_PASSWORD`) server-side and sets a 1-year httpOnly `revfactor_auth` cookie; root `middleware.ts` guards `/dashboard`.
+- Auth uses server-only `EVENT_PASSWORD` and a separate `SESSION_SIGNING_SECRET` (at least 32 random characters). The login route issues a signed seven-day httpOnly session. Middleware protects the dashboard and PMS proxies.
 
 ## Hosting
 

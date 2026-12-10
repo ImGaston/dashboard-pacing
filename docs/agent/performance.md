@@ -19,4 +19,4 @@ Minimal for now — the app is small and mostly client-rendered. Update this fil
 
 - Cache PMS OAuth tokens (in-memory per lambda) if request volume grows.
 - Memoize `processData()` output with `useMemo` keyed on (rawData, comparisonDate, selectedListing) if re-renders get expensive.
-- Wire up the declared `html2canvas`/`jspdf` PDF export lazily (dynamic import) to keep the main bundle small.
+- If PDF export is added, lazy-load a supported library to keep the main bundle small.
