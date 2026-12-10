@@ -7,9 +7,10 @@ import { Navbar } from '@/app/components/Navbar';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/app/components/ui/tabs';
 import { RevenueTracker } from '@/app/components/modules/RevenueTracker';
 import { PMSConnector } from '@/app/components/modules/PMSConnector';
-import type { Reservation } from '@/types';
+import type { PMSCredentials, Reservation } from '@/types';
 
 export default function DashboardPage() {
+    const [pmsCredentials, setPmsCredentials] = useState<PMSCredentials | null>(null);
     const [view, setView] = useState<'upload' | 'dashboard'>('upload');
     const [rawData, setRawData] = useState<Reservation[]>([]);
     const [comparisonDate, setComparisonDate] = useState<Date>(new Date());
@@ -37,7 +38,7 @@ export default function DashboardPage() {
                     </Navbar>
 
                     <TabsContent value="api">
-                        <PMSConnector />
+                        <PMSConnector credentials={pmsCredentials} onChange={setPmsCredentials} />
                     </TabsContent>
 
                     <TabsContent value="pacing">

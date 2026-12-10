@@ -20,3 +20,6 @@ Short rolling log so the next agent can pick up context fast.
 - Created `AGENTS.md` (routing file), pointed `CLAUDE.md` at it via `@AGENTS.md`, and wrote `docs/agent/` (project-map, conventions, integrations, performance, decisions, sessions).
 - Repo inspection revealed the old `CLAUDE.md` and `README.md` described the retired Vite SPA; docs now reflect the real stack: Next.js 14 App Router + Firestore + PMS proxy routes (Hostaway, Hospitable, Guesty, Hostfully, OwnerRez) + Umami.
 - Open threads: `README.md` still stale Vite template; no test suite; Firestore security rules undocumented (TBD); unused deps (papaparse, framer-motion, html2canvas/jspdf) still declared.
+
+### 2026-12-10 — PMS sessions and complete reports
+Replaced the shared cookie marker with signed expiring sessions. The connector keeps credentials in memory and rejects incomplete Hospitable reports.

@@ -1,29 +1,29 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
-// One year — "enter the password once" per browser.
-const COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
+import { makeSession, SESSION_COOKIE, SESSION_SECONDS } from "@/lib/session";
 
 export async function POST(request: NextRequest) {
   const body = await request.json().catch(() => null);
   const password = typeof body?.password === "string" ? body.password : "";
 
-  // Prefer the server-only var; fall back to the legacy NEXT_PUBLIC_ name so
-  // existing Vercel env config keeps working without changes.
-  const expected =
-    process.env.EVENT_PASSWORD ?? process.env.NEXT_PUBLIC_EVENT_PASSWORD;
+  const expected = process.env.EVENT_PASSWORD;
+  const secret = process.env.SESSION_SIGNING_SECRET;
+  if (!expected || !secret || secret.length < 32) {
+    return NextResponse.json({ error: "Sign-in is not configured." }, { status: 503 });
+  }
 
-  if (!expected || password !== expected) {
+  if (password !== expected) {
     return NextResponse.json({ ok: false }, { status: 401 });
   }
 
   const res = NextResponse.json({ ok: true });
-  res.cookies.set("revfactor_auth", "authenticated", {
+  res.cookies.set(SESSION_COOKIE, await makeSession(secret), {
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
     path: "/",
-    maxAge: COOKIE_MAX_AGE,
+    maxAge: SESSION_SECONDS,
   });
   return res;
 }

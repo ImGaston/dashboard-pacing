@@ -1,64 +1,24 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
 import { AlertTriangle } from "lucide-react";
 import { ConnectScreen } from "./pms-connector/ConnectScreen";
 import { PMSDashboard } from "./pms-connector/PMSDashboard";
 import type { PMSCredentials } from "@/types";
 
-const STORAGE_KEY = "revfactor_pms_credentials";
-
-function loadCredentials(): PMSCredentials | null {
-  if (typeof window === "undefined") return null;
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return null;
-    return JSON.parse(atob(raw)) as PMSCredentials;
-  } catch {
-    return null;
-  }
+interface Props {
+  credentials: PMSCredentials | null;
+  onChange: (credentials: PMSCredentials | null) => void;
 }
 
-function saveCredentials(creds: PMSCredentials) {
-  localStorage.setItem(STORAGE_KEY, btoa(JSON.stringify(creds)));
-}
-
-function clearCredentials() {
-  localStorage.removeItem(STORAGE_KEY);
-}
-
-export function PMSConnector() {
-  const [credentials, setCredentials] = useState<PMSCredentials | null>(null);
-  const [isLoaded, setIsLoaded] = useState(false);
-
-  // Load from localStorage on mount
+export function PMSConnector({ credentials, onChange }: Props) {
   useEffect(() => {
-    setCredentials(loadCredentials());
-    setIsLoaded(true);
+    // Clear data written by the previous version, including on shared browsers.
+    try {
+      localStorage.removeItem("revfactor_pms_credentials");
+      localStorage.removeItem("revfactor_pms_cache");
+    } catch { /* Some browsers disable storage. */ }
   }, []);
-
-  const handleConnect = (creds: PMSCredentials) => {
-    saveCredentials(creds);
-    setCredentials(creds);
-  };
-
-  const handleDisconnect = () => {
-    clearCredentials();
-    // Also clear cached PMS data
-    localStorage.removeItem("revfactor_pms_cache");
-    setCredentials(null);
-  };
-
-  if (!isLoaded) {
-    return (
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="animate-pulse space-y-6">
-          <div className="h-12 bg-bone-muted rounded-lg w-full" />
-          <div className="h-64 bg-bone-muted rounded-[12px]" />
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
@@ -68,9 +28,8 @@ export function PMSConnector() {
         <div>
           <p className="font-medium">Beta Feature</p>
           <p className="text-warning mt-0.5">
-            PMS Connector is in beta. Your API credentials are stored locally in
-            your browser and are never sent to our servers. Data is fetched
-            directly from your PMS provider.
+            Your credentials stay in this tab while connected. The server uses them
+            to request data from your PMS provider. Refreshing the page disconnects it.
           </p>
         </div>
       </div>
@@ -79,10 +38,10 @@ export function PMSConnector() {
       {credentials ? (
         <PMSDashboard
           credentials={credentials}
-          onDisconnect={handleDisconnect}
+          onDisconnect={() => onChange(null)}
         />
       ) : (
-        <ConnectScreen onConnect={handleConnect} />
+        <ConnectScreen onConnect={onChange} />
       )}
     </div>
   );

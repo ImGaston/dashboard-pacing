@@ -10,7 +10,7 @@ Last verified: 2026-08-04. If structure drifts, update this file.
 - **Radix UI** primitives wrapped shadcn/ui-style in `app/components/ui/`
 - **date-fns**, **react-dropzone**, **lucide-react**
 - `cn()` utility (clsx + tailwind-merge) in `lib/utils.ts`
-- Declared but not (fully) wired: `papaparse` (custom parser used instead), `html2canvas`/`jspdf` (PDF export), `framer-motion`
+- Declared but not (fully) wired: `papaparse` (custom parser used instead), `framer-motion`
 - Package manager: **npm**. Deploy: **Vercel**.
 
 ## Folder structure
@@ -22,7 +22,7 @@ app/
 ├── globals.css              # Tailwind v4 @theme: colors, fonts
 ├── login/page.tsx           # Event password gate → POST /api/auth/login → cookie → /dashboard
 ├── dashboard/page.tsx       # Main app: Tabs = PMS Connector | Pacing Tool | Revenue Tracker
-├── api/auth/                # login/logout: server-side password check, sets 1-year httpOnly cookie
+├── api/auth/                # login/logout: server-side password check, sets a signed seven-day httpOnly cookie
 ├── api/pms/                 # Server-side proxy routes to PMS APIs (see integrations.md)
 │   ├── validate/route.ts    # Credential validation for all providers
 │   ├── hostaway/  hospitable/  guesty/  hostfully/  ownerrez/
@@ -60,7 +60,7 @@ Note: the mini-course module (viewer, admin CMS, Firestore layer, seed scripts, 
 | `/login` | Event password gate | middleware (bounces authed → `/dashboard`) |
 | `/dashboard` | Main tabbed app | middleware (`revfactor_auth` cookie) |
 | `/api/auth/*` | Password login/logout, sets/clears httpOnly cookies | none |
-| `/api/pms/*` | PMS proxy endpoints (POST, user-supplied keys) | none (stateless) |
+| `/api/pms/*` | PMS proxy endpoints (POST, user-supplied keys) | signed session (stateless proxies) |
 
 Route protection lives in root `middleware.ts` (edge middleware reading cookies). There are no client-side guards.
 
